@@ -1,0 +1,31 @@
+# Build and test output
+*.exe
+*.pdb
+*.dll
+*.zip
+*.log
+bin/
+obj/
+test-builds/
+overflow.png
+ui-results.txt
+# Personal development settings
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+Thumbs.db
+Desktop.ini
+# Local configuration and credentials
+.codex/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+auth.json
+credentials*.json
+secrets*.json
+config.toml

@@ -1,0 +1,41 @@
+name: Windows build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build Windows x64
+        run: call build.cmd
+      - name: Compile checks
+        run: call build.cmd test
+      - name: Run offline checks
+        run: Checks.exe --offline
+      - name: Compile editor diagnostics
+        run: call build.cmd editor
+      - name: Package portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodexPromptBar-Windows-x64
+          if-no-files-found: error
+          path: |
+            CodexPromptBar.exe
+            LICENSE
+            README.md
+            button.png
+            preview.png
+            undo.png
