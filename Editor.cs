@@ -43,9 +43,9 @@ internal static class Editor {
         GetWindowThreadProcessId(h, out pid);
         if (pid <= 0) return false;
         using (var p = Process.GetProcessById(pid)) {
-            return p.ProcessName.Equals("Codex", StringComparison.OrdinalIgnoreCase)
-                || (p.ProcessName.Equals("ChatGPT", StringComparison.OrdinalIgnoreCase)
-                    && p.MainModule.FileName.IndexOf(@"\OpenAI.Codex_", StringComparison.OrdinalIgnoreCase) >= 0);
+            if(!p.ProcessName.Equals("Codex",StringComparison.OrdinalIgnoreCase) &&
+               !p.ProcessName.Equals("ChatGPT",StringComparison.OrdinalIgnoreCase)) return false;
+            return DesktopLifetime.IsDesktopImage(p.ProcessName,p.MainModule.FileName);
         }
     }
 }

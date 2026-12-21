@@ -1,0 +1,48 @@
+using System;
+using System.IO;
+using System.Security.Principal;
+using System.Windows.Forms;
+
+// The scheduler owns the subscription. There is no resident launcher.
+internal static class AutoStart {
+    internal const string AppId = "OpenAI.Codex_2p2nqsd0c76g0!App";
+    internal const string Channel = "Microsoft-Windows-AppModel-Runtime/Admin";
+    internal const string Query = "*[System[EventID=201] and EventData[Data[@Name='ApplicationName']='" + AppId + "']]";
+    const string Marker = "CodexPromptBar.DesktopActivation";
+    const int InteractiveToken = 3, CreateOrUpdate = 6, EventTrigger = 0, IgnoreNew = 2;
+
+    internal static void Configure(bool remove) {
+        string sid;
+        using(var identity=WindowsIdentity.GetCurrent()) sid=identity.User.Value;
+        string name="CodexPromptBar-"+sid;
+        dynamic service=Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service",true));
+        service.Connect();
+        dynamic root=service.GetFolder(@"\");
+        dynamic existing=null;
+        try { existing=root.GetTask(name); }
+        catch(FileNotFoundException) {}
+        if(existing!=null && existing.Definition.RegistrationInfo.Source!=Marker)
+            throw new InvalidOperationException("同名任务不属于本程序。");
+        if(remove) {
+            if(existing!=null) root.DeleteTask(name,0);
+            return;
+        }
+        dynamic task=service.NewTask(0);
+        task.RegistrationInfo.Source=Marker;
+        task.RegistrationInfo.Description="Codex 提示词助手 · 仅在启动 Codex 桌面应用时运行";
+        task.Principal.UserId=sid;
+        task.Principal.LogonType=InteractiveToken;
+        task.Principal.RunLevel=0;
+        task.Settings.MultipleInstances=IgnoreNew;
+        task.Settings.ExecutionTimeLimit="PT0S";
+        task.Settings.DisallowStartIfOnBatteries=false;
+        task.Settings.StopIfGoingOnBatteries=false;
+        dynamic trigger=task.Triggers.Create(EventTrigger);
+        trigger.Subscription="<QueryList><Query Id=\"0\" Path=\""+Channel+"\"><Select Path=\""+Channel+"\">"+Query+"</Select></Query></QueryList>";
+        dynamic action=task.Actions.Create(0);
+        action.Path=Application.ExecutablePath;
+        action.Arguments="--follow";
+        action.WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory;
+        root.RegisterTaskDefinition(name,task,CreateOrUpdate,sid,null,InteractiveToken);
+    }
+}

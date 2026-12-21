@@ -6,6 +6,20 @@ using System.Threading.Tasks;
 class Checks {
     static void Check(bool test) {if(!test) throw new Exception("Failed check");}
     internal static void Unit() {
+        var app=new DesktopLifetime();
+        Check(app.KeepRunning(false,0) && app.KeepRunning(false,29000));
+        Check(!app.KeepRunning(false,30000));
+        app=new DesktopLifetime();
+        Check(app.KeepRunning(true,0) && app.KeepRunning(false,1200));
+        Check(app.KeepRunning(true,1500) && app.KeepRunning(false,2800));
+        Check(!app.KeepRunning(false,3100));
+        Check(new DesktopLifetime().KeepRunning(true,0));
+        Check(DesktopLifetime.IsDesktopImage("ChatGPT",@"C:\Apps\OpenAI.Codex_1\app\ChatGPT.exe"));
+        Check(!DesktopLifetime.IsDesktopImage("ChatGPT",@"C:\Apps\ChatGPT\ChatGPT.exe"));
+        Check(DesktopLifetime.IsDesktopImage("Codex",@"C:\Apps\Codex\Codex.exe"));
+        Check(!DesktopLifetime.IsDesktopImage("codex",@"C:\Apps\Codex\resources\codex.exe"));
+        Check(AutoStart.Query.Contains(AutoStart.AppId));
+        Console.WriteLine("Desktop startup / restart / last window / CLI isolation: OK");
         var h=new History();
         h.Remember("1","原稿","A");
         Check(h.CanUndo("1","A") && !h.CanUndo("2","A") && !h.CanUndo("1","new"));

@@ -14,11 +14,25 @@
 - **下载构建产物**。登录 GitHub，打开 [Windows build](https://github.com/CNHRGM/CodexPromptBar/actions/workflows/windows.yml)，选择 `main` 上最近一次成功的运行，在 Artifacts 下载 `CodexPromptBar-Windows-x64` 并解压。
 - **从源码编译**。下载源码并解压，在根目录打开 CMD，运行 `build.cmd`。编译脚本使用 Windows 自带的 .NET Framework 编译器。
 
-双击 `CodexPromptBar.exe`，点击 Codex 对话输入框并输入纯文本。程序只运行一个实例。需要退出时，右键系统托盘中的星形图标。
+**首次设置**：把解压后的文件夹放在固定位置，运行一次 `CodexPromptBar.exe`。此后照常从开始菜单或固定的应用图标打开 Codex 即可。点击对话输入框并输入纯文本，工具条会显示在旁边。
 
 | 普通状态 | 采用后可还原 |
 | --- | --- |
 | ![星光按钮和设置入口](button.png) | ![显示还原箭头的工具条](undo.png) |
+
+## 随 Codex 启动与退出
+
+- 首次运行会为当前用户注册一个 Windows 计划任务，仅在系统记录 Codex 应用启动事件时运行。任务使用普通用户权限，不保存密码。助手退出后没有额外的监听进程。
+- 同一登录会话只保留一个助手。最小化或切换焦点不会退出。关闭最后一个桌面窗口后，助手会在约两秒内退出，同时清空内存中的还原记录。启动时最多等待 30 秒让首个窗口出现。
+- 自动启动适用于通过 Windows 应用入口启动的 `OpenAI.Codex_2p2nqsd0c76g0!App`，依赖 `Microsoft-Windows-AppModel-Runtime/Admin` 的事件 201。直接运行内部 EXE、单独使用 CLI 或从托盘恢复已有窗口可能不产生该事件。如未出现工具条，请从开始菜单再次打开 Codex。
+- 从助手托盘菜单退出只结束本次运行。移动或升级后运行一次新位置的程序可更新任务路径。若系统策略阻止注册，程序会提示，仍可在 Codex 已打开时手动启动。
+
+| 操作（在程序目录的 CMD 中运行） | 效果 |
+| --- | --- |
+| `CodexPromptBar.exe --install` | 注册或更新当前用户的任务，不启动工具条 |
+| `CodexPromptBar.exe --uninstall` | 移除任务，已运行的助手可从托盘退出 |
+
+卸载时先移除任务、退出助手，再删除程序文件夹。
 
 ## 增强与还原
 

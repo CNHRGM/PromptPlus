@@ -64,14 +64,21 @@ sealed partial class PromptBar : Form {
         base.Dispose(disposing);
     }
     readonly Timer poll=new Timer{Interval=400};
-    public PromptBar() {
+    public PromptBar(DesktopLifetime lifetime=null) {
         FormBorderStyle=FormBorderStyle.None;
         StartPosition=FormStartPosition.Manual;
         ShowInTaskbar=false;
         TopMost=true;DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;
         Cursor=Cursors.Hand;
         Text="Codex 提示词助手";SetupMenu();
-        poll.Tick+=delegate { Position(); };
+        poll.Tick+=delegate {
+            if(lifetime!=null && !lifetime.Tick()) {
+                poll.Stop();
+                Application.ExitThread();
+                return;
+            }
+            Position();
+        };
         animate.Tick+=delegate {Invalidate();};
         poll.Start();
     }
