@@ -16,12 +16,15 @@ sealed partial class PromptBar : Form {
     bool Reviewing {get {return review!=null;}}
     readonly Timer animate=new Timer{Interval=45};
     void Dismiss() {
-        candidate=original=warning=null;review=null;hover=-1;offsetA=offsetB=0;
+        candidate=original=warning=null;review=null;hover=-1;offsetA=0;
+        EnableReviewFocus(false);
+        box.Visible=false;box.Clear();box.ClearUndo();edited="";
         tips.SetToolTip(this,null);Invalidate();
     }
     void Preview(Editor.Draft d,string s,string next) {
         original=s;candidate=next;review=d;warning=Enhance.Caution(s,next);
-        hover=-1;offsetA=offsetB=0;tips.SetToolTip(this,null);Position();Invalidate();
+        EnableReviewFocus(true);
+        hover=-1;offsetA=0;LoadEditor();tips.SetToolTip(this,null);Position();Invalidate();
     }
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern uint GetDpiForWindow(IntPtr window);
@@ -31,10 +34,10 @@ sealed partial class PromptBar : Form {
         note=s;until=DateTime.UtcNow.AddSeconds(2.2);Position();Invalidate();
     }
     void SetupMenu() {
-        var online=menu.Items.Add("Codex 增强 · 使用当前账号额度",null,delegate {local=false;Invalidate();});
-        var offline=menu.Items.Add("本地整理 · 离线规则",null,delegate {local=true;Invalidate();});
+        var online=menu.Items.Add("用 Codex 优化（使用账号额度）",null,delegate {local=false;Invalidate();});
+        var offline=menu.Items.Add("离线整理（不联网）",null,delegate {local=true;Invalidate();});
         menu.Items.Add(new ToolStripSeparator());
-        var fast=menu.Items.Add("直接替换，跳过对比",null,delegate {quick=!quick;});
+        var fast=menu.Items.Add("跳过预览，直接填入",null,delegate {quick=!quick;});
         menu.Items.Add("清除原稿记录",null,delegate{history.Clear();Invalidate();});
         menu.Items.Add("退出提示词助手",null,delegate{Application.ExitThread();});
         menu.Opening+=delegate {
@@ -62,6 +65,7 @@ sealed partial class PromptBar : Form {
             animate.Dispose();poll.Dispose();tray.Visible=false;if(tray.Icon!=null) tray.Icon.Dispose();tray.Dispose();menu.Dispose();tips.Dispose();history.Clear();
         }
         base.Dispose(disposing);
+        if(disposing && editorFont!=null) editorFont.Dispose();
     }
     readonly Timer poll=new Timer{Interval=400};
     public PromptBar(DesktopLifetime lifetime=null) {
@@ -70,7 +74,7 @@ sealed partial class PromptBar : Form {
         ShowInTaskbar=false;
         TopMost=true;DoubleBuffered=true;AutoScaleMode=AutoScaleMode.None;
         Cursor=Cursors.Hand;
-        Text="Codex 提示词助手";SetupMenu();
+        Text="Codex 提示词助手";InitEditor();SetupMenu();
         poll.Tick+=delegate {
             if(lifetime!=null && !lifetime.Tick()) {
                 poll.Stop();
@@ -84,19 +88,31 @@ sealed partial class PromptBar : Form {
     }
     protected override bool ShowWithoutActivation { get {return true;} }
     protected override CreateParams CreateParams {
-        get {var p=base.CreateParams; p.ExStyle|=0x08000080; return p;}
+        get {var p=base.CreateParams; p.ExStyle|=0x80;if(!Reviewing) p.ExStyle|=NoActivate; return p;}
     }
     protected override void WndProc(ref Message m) {
-        if(m.Msg==0x21) {m.Result=(IntPtr)3;return;}
+        if(m.Msg==0x21 && !Reviewing) {m.Result=(IntPtr)3;return;}
         base.WndProc(ref m);
     }
     void Position() {
+        if(returning) return;
         if(history.Initial!=null && DateTime.UtcNow>expires && !writing) {history.Clear();Invalidate();}
         if(menu.Visible || IsDisposed) return;
         try {
-            var d=Editor.Locate();
+            // The editor takes keyboard focus while typing. Do not mistake that
+            // transition for a switch to another conversation.
+            var foreground=Editor.GetForegroundWindow();
+            bool inReview=Reviewing && foreground==Handle;
+            if(Reviewing && !inReview && foreground!=review.Window && !Editor.IsHost(foreground)) {
+                Hide();return;
+            }
+            var d=inReview?review:Editor.Locate();
             if(!writing && busy!=null && (!target.Same(d) || d.Read()!=pending)) busy.Cancel();
-            if(Reviewing && (!review.Same(d) || d.Read()!=original)) Dismiss();
+            if(Reviewing && !inReview && d==null) {Hide();return;}
+            if(Reviewing && (!review.Same(d) || d.Read()!=original)) {
+                Dismiss();
+                if(inReview) {Hide();return;}
+            }
             if(d==null) {present=null;Hide();return;}
             var blank=String.IsNullOrWhiteSpace(d.Read());
             if(blank!=empty) {empty=blank;Invalidate();}
@@ -123,22 +139,34 @@ sealed partial class PromptBar : Form {
         } catch {if(Reviewing) Dismiss();present=null;Hide();}
     }
     protected override async void OnMouseUp(MouseEventArgs e) {
-        if(writing) return;
+        if(writing || returning) return;
         if (!ClientRectangle.Contains(e.Location)) return;
         int n=Hit(e.Location);
         if(Reviewing) {
             if(e.Button!=MouseButtons.Left) return;
-            if(n>=4) {ScrollPart(n<6,n%2==0?-1:1);return;}
-            if(n==2) {Dismiss();Position();return;}
-            if(n==0) {
-                var anchor=review;string before=original,after=candidate;
-                Dismiss();
-                try {await Apply(anchor,before,after,false);}
-                catch {MessageFor("原稿已变，未替换");}
-                return;
+            if(n>=4) {ScrollOriginal(n==4?-1:1);return;}
+            if(n<0 || (n==0 && !CanUse)) return;
+            if(n==1 && Changed) {
+                box.SelectAll();box.SelectedText=candidate;
+                box.Select(0,0);box.ScrollToCaret();box.Focus();return;
             }
-            if(n!=1) return;
-            Dismiss();Position();
+            var anchor=review;string before=original,after=edited;
+            returning=true;
+            try {
+                bool current=await ReturnToDraft(anchor,before);
+                if(n==2) {Dismiss();return;}
+                if(!current) {
+                    warning="请先回到原来的对话，确认草稿还在。";
+                    Invalidate();return;
+                }
+                Dismiss();
+                if(n==0) {
+                    if(after!=before) await Apply(anchor,before,after,false);
+                    return;
+                }
+            } catch {
+                Dismiss();MessageFor("草稿有变动，已保留原文");return;
+            } finally {returning=false;Position();}
             n=0;
         }
         if(e.Button==MouseButtons.Right || n==2 && note=="") {menu.Show(this,e.Location);return;}
@@ -151,7 +179,7 @@ sealed partial class PromptBar : Form {
             if(d==null || !d.Same(present)) return;
             string s=d.Read();
             if(n==1) {
-                if(!history.CanUndo(d.Key,s)) { MessageFor("当前草稿没有可还原的版本");return; }
+                if(!history.CanUndo(d.Key,s)) { MessageFor("还没有可以还原的草稿");return; }
                 await Apply(d,s,history.Initial,true);
                 return;
             }
@@ -170,8 +198,8 @@ sealed partial class PromptBar : Form {
             if(!d.Match(s)) {MessageFor("原稿已变，未替换");return;}
             if(quick && Enhance.Caution(s,result)=="") await Apply(d,s,result,false);
             else Preview(d,s,result);
-        } catch(OperationCanceledException) {MessageFor("已取消或超时，原文保留");}
-        catch(Exception ex) {MessageFor(ex.GetType()==typeof(Exception) || ex is InvalidOperationException && ex.Message.StartsWith("草稿")?ex.Message:"操作未完成，请检查输入框");}
+        } catch(OperationCanceledException) {MessageFor("已停止优化，原文还在");}
+        catch(Exception ex) {MessageFor(ex.GetType()==typeof(Exception) || ex is InvalidOperationException && ex.Message.StartsWith("草稿")?ex.Message:"没能更新草稿，请再试一次");}
         finally {
             if(busy!=null) {busy.Dispose();busy=null;}
             animate.Stop();target=null;pending=null;hover=-1;Position();Invalidate();
@@ -186,8 +214,8 @@ sealed partial class PromptBar : Form {
                 expires=DateTime.UtcNow.AddMinutes(30);
             }
             await System.Threading.Tasks.Task.Delay(180);
-            if(d.Read()!=after) {MessageFor("文本有变动，请核对草稿");return;}
-            if(undo) {history.Clear();MessageFor("已还原原稿");}
+            if(d.Read()!=after) {MessageFor("内容有变化，请检查输入框");return;}
+            if(undo) {history.Clear();MessageFor("已恢复最初的草稿");}
         } finally {writing=false;Position();}
     }
 }

@@ -11,9 +11,10 @@ build.cmd
 build.cmd test
 Checks.exe --offline
 build.cmd editor
+TestBar.exe --render
 ```
 
-普通贡献只需离线测试。以下两项需在本机按需运行。
+普通贡献只需离线测试。`--render` 使用示例文本检查编辑框的换行、恢复与长度限制，并刷新预览图片，不连接 Codex。以下两项需在本机按需运行。
 
 - `Checks.exe` 不带参数时会向当前 Codex 模型提交三条虚构样例并使用账号额度。不要将模型凭据放进 CI。
 - `TestBar.exe` 会刷新演示图片，并在前台 Codex 空白输入框内临时写入和恢复测试草稿。请在空白对话中测试，运行时不要打字。跳过实机测试不代表测试通过。
@@ -25,6 +26,10 @@ build.cmd editor
 3. 关掉最后一个窗口，等待 3 秒，确认助手进程数为 0。再次从开始菜单激活 Codex，确认新的 PID 和正常的工具条。彻底退出客户端，再检查进程数。
 4. 用 `CodexPromptBar.exe --uninstall` 清理测试任务。离线断言只测试窗口状态转换，不验证系统任务是否被触发。
 
+## 版本发布
+
+先核对 `CHANGELOG.md` 和预览图，再给通过验证的提交打 `v主版本.次版本.修订号` 格式的标签。推送版本标签后，Windows 工作流会构建、运行离线测试，再把程序、许可证和使用说明打包到 GitHub Releases。文件名保持为 `CodexPromptBar-Windows-x64.zip`，以便首页始终链接到最新版。普通分支和 PR 不会发布版本。
+
 ## 代码导航
 
 | 文件 | 职责 |
@@ -32,7 +37,7 @@ build.cmd editor
 | `AutoStart.cs`、`DesktopLifetime.cs` | 当前用户的启动任务、窗口识别和退出时机 |
 | `Editor.cs` | 检查前台进程、输入焦点与草稿身份，读写纯文本 |
 | `Enhance.cs` | 意图识别、离线整理、CLI 调用、结果检查与还原记录 |
-| `PromptBar.cs`、`BarArt.cs` | 窗口定位、菜单、交互、绘制和对比预览 |
+| `PromptBar.cs`、`BarArt.cs`、`ReviewEditor.cs` | 窗口定位、菜单、交互、绘制和对比预览 |
 | `Checks.cs`、`Diagnostics.cs` | 离线断言、模型样例和界面验证 |
 
 不要提交编译产物、真实聊天、登录文件或本机路径。提交前请检查 `git diff --cached`，确认新增用例覆盖了原问题。
