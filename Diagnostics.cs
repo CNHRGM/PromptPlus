@@ -37,7 +37,7 @@ sealed partial class PromptBar {
         }
     }
     void Save(string name) {
-        Fit(1.25f,1400,950);
+        Fit(docked?35f/36:1.25f,1400,950);
         using(var b=new Bitmap(Width,Height)) {
             DrawToBitmap(b,new Rectangle(0,0,Width,Height));
             // WinForms DrawToBitmap omits the native RichEdit child.
@@ -49,12 +49,24 @@ sealed partial class PromptBar {
         }
     }
     void RenderTest() {
-        empty=false;
+        empty=false;SetDocked(true);
         Save("button");
+        Expect("Single docked button",Width==35 && Height==35 && Region==null);
         history.Remember("1","a","b"); Save("undo");
+        Expect("Undo hit bounds",Width==70 && Hit(new Point(34,17))==0 && Hit(new Point(35,17))==1);
+        SetTheme(Color.FromArgb(38,38,38));Save("undo-dark");
+        Expect("Dark editor contrast",dark && box.ForeColor.GetBrightness()>box.BackColor.GetBrightness()+.5f);
+        using(busy=new System.Threading.CancellationTokenSource()) {
+            Fit(35f/36,1400,950);
+            Expect("Single cancel target",Width==35 && Hit(new Point(18,17))==0);
+        }
+        busy=null;SetDocked(false);Fit(35f/36,1400,950);
+        Expect("Floating fallback",Width==70 && Region!=null);
+        SetTheme(Color.White);
         review=new Editor.Draft();original="帮我美化登录页，别改登录逻辑。";
         candidate="请在现有视觉风格的基础上美化登录页，优化表单布局、间距和对齐，用字号和配色突出登录按钮。确保输入提示和错误信息清晰易读，控件各状态易于区分。仅调整界面样式，不要改动登录逻辑或现有交互流程。";
         warning="";LoadEditor();Save("preview");
+        Expect("Light editor contrast",!dark && box.BackColor.GetBrightness()>box.ForeColor.GetBrightness()+.5f);
         Expect("Native control created",box.Handle!=IntPtr.Zero);
         Expect("Editor text loaded",box.Text==candidate && !Changed && CanUse);
         box.SelectAll();box.SelectedText="  ";
@@ -87,6 +99,8 @@ sealed partial class PromptBar {
         string modified=expanded+"\n请列出验证步骤。";
         try {
             d.Write(blank,test);await Task.Delay(550);
+            Expect("Docked single button",docked && Width==Height);
+            Console.WriteLine("Docked bounds={0} background={1}",Bounds,surface);
             local=true;ClickAt(18,18);await Task.Delay(500);
             Expect("Preview leaves draft intact",Reviewing && d.Read()==test);
             if(!Reviewing) return;
@@ -111,6 +125,7 @@ sealed partial class PromptBar {
             if(edited!=modified) return;
             ClickAt(w-60,h-36);await Task.Delay(900);
             Expect("Use edited version",d.Read()==modified && history.CanUndo(d.Key,d.Read()));
+            Expect("Docked undo pair",docked && Width==2*Height);
             ClickAt(54,18);await Task.Delay(550);
             Expect("Restore initial text",d.Read()==test && history.Initial==null);
         } finally {
