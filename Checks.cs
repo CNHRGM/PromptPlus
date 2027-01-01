@@ -1,11 +1,30 @@
 #if TEST
 using System;
+using System.Drawing;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 class Checks {
     static void Check(bool test) {if(!test) throw new Exception("Failed check");}
     internal static void Unit() {
+        foreach(int size in new int[]{24,28,35,48,72}) {
+            var field=new Rectangle(-1280,200,20*size,2*size);
+            var area=Rectangle.Inflate(field,10,2*size);
+            var model=new Rectangle(field.Left+12*size,field.Bottom+5,4*size,size);
+            var other=new List<Rectangle>{model,new Rectangle(field.Left,model.Y,5*size,size)};
+            var one=ComposerDock.Place(field,model,area,other,false);
+            var pair=ComposerDock.Place(field,model,area,other,true);
+            Check(one.Width==size && pair.Width==2*size && one.Top==model.Top && pair.Right==one.Right && one.Right<model.Left);
+            other.Add(new Rectangle(pair.Left,model.Y,size/2,size));
+            Check(ComposerDock.Place(field,model,area,other,true).IsEmpty);
+            Check(!ComposerDock.Place(field,model,area,other,false).IsEmpty);
+            Check(ComposerDock.Place(field,model,field,other,false).IsEmpty);
+            model.X=field.Left+size;
+            Check(ComposerDock.Place(field,model,area,new List<Rectangle>(),false).IsEmpty);
+            Check(ComposerDock.Place(field,Rectangle.Empty,area,other,false).IsEmpty);
+        }
+        Console.WriteLine("Dock position / scaling / collision / fallback: OK");
         var app=new DesktopLifetime();
         Check(app.KeepRunning(false,0) && app.KeepRunning(false,29000));
         Check(!app.KeepRunning(false,30000));

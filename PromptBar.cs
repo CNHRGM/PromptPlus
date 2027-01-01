@@ -67,7 +67,7 @@ sealed partial class PromptBar : Form {
         base.Dispose(disposing);
         if(disposing && editorFont!=null) editorFont.Dispose();
     }
-    readonly Timer poll=new Timer{Interval=400};
+    readonly Timer poll=new Timer{Interval=300};
     public PromptBar(DesktopLifetime lifetime=null) {
         FormBorderStyle=FormBorderStyle.None;
         StartPosition=FormStartPosition.Manual;
@@ -126,6 +126,21 @@ sealed partial class PromptBar : Form {
             float zoom=Math.Max(1,GetDpiForWindow(d.Window)/96f);
             var screen=Screen.FromHandle(d.Window).WorkingArea;
             var host=System.Windows.Automation.AutomationElement.FromHandle(d.Window).Current.BoundingRectangle;
+            var slot=System.Drawing.Rectangle.Empty;
+            if(!Reviewing && note=="") {
+                var area=System.Drawing.Rectangle.Intersect(screen,ComposerDock.Pixels(host));
+                System.Drawing.Color background;
+                slot=ComposerDock.Find(d,ComposerDock.Pixels(r),area,ShowUndo,out background);
+                if(!background.IsEmpty) SetTheme(background);
+                if(Editor.GetForegroundWindow()!=d.Window) {Hide();return;}
+            }
+            SetDocked(!slot.IsEmpty);
+            if(docked) {
+                Fit(slot.Height/36f,slot.Width,slot.Height);
+                Location=slot.Location;
+                if(!Visible) Show();
+                return;
+            }
             Fit(zoom,Math.Min(screen.Width,host.Width),Math.Min(screen.Height,host.Height));
             int x=(int)(r.Right+24*zoom);
             int y=(int)(r.Bottom+2*zoom);
@@ -133,8 +148,8 @@ sealed partial class PromptBar : Form {
                 x=(int)Math.Max(host.Left+5,r.Right-Width);
                 y=(int)(r.Top-Height-19*zoom);
             }
-            Left=Math.Max(screen.Left,Math.Min(screen.Right-Width,x));
-            Top=Math.Max(screen.Top,Math.Min(screen.Bottom-Height,y));
+            Location=new System.Drawing.Point(Math.Max(screen.Left,Math.Min(screen.Right-Width,x)),
+                Math.Max(screen.Top,Math.Min(screen.Bottom-Height,y)));
             if(!Visible) Show();
         } catch {if(Reviewing) Dismiss();present=null;Hide();}
     }
@@ -169,7 +184,7 @@ sealed partial class PromptBar : Form {
             } finally {returning=false;Position();}
             n=0;
         }
-        if(e.Button==MouseButtons.Right || n==2 && note=="") {menu.Show(this,e.Location);return;}
+        if(e.Button==MouseButtons.Right) {menu.Show(this,e.Location);return;}
         if(e.Button!=MouseButtons.Left) return;
         if(note!="") {until=DateTime.MinValue;Position();return;}
         if(busy!=null) {if(n==0) busy.Cancel();return;}
