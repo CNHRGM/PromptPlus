@@ -10,7 +10,7 @@ using System.Threading;
 internal static class SetupLifetime {
     // The UI window may never have been shown, e.g. when Codex is minimized.
     internal static string ExitSignal(int pid) { return @"Local\CodexPromptBar.Stop."+pid; }
-    internal const string Product="PromptBoost";
+    internal const string Product="Prompt+";
     internal const string Title=Product+" · 提示词增强";
     const int Quit=0x12;
     delegate bool WindowCallback(IntPtr window,IntPtr state);
@@ -25,7 +25,8 @@ internal static class SetupLifetime {
 
     internal static bool IsAssistant(string path) {
         string file=Path.GetFileName(path);
-        return String.Equals(file,Product+".exe",StringComparison.OrdinalIgnoreCase) ||
+        return String.Equals(file,"PromptPlus.exe",StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(file,"PromptBoost.exe",StringComparison.OrdinalIgnoreCase) ||
             String.Equals(file,"CodexPromptBar.exe",StringComparison.OrdinalIgnoreCase);
     }
 

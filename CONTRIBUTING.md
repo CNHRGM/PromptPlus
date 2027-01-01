@@ -21,10 +21,10 @@ TestBar.exe --render
 
 ## 启动与退出回归
 
-1. 在专用的 Windows 测试环境中运行 `PromptBoost.exe --install`，确认当前用户只有一个对应任务。通过开始菜单冷启动 Codex，检查任务管理器里只有一个 `PromptBoost.exe`。
+1. 在专用的 Windows 测试环境中运行 `PromptPlus.exe --install`，确认当前用户只有一个对应任务。通过开始菜单冷启动 Codex，检查任务管理器里只有一个 `PromptPlus.exe`。
 2. 记录助手 PID。再次激活应用、最小化和恢复窗口、在多个窗口间切换，确认启动的助手 PID 未变。单独运行 Codex CLI 不应保持助手存活。
 3. 关掉最后一个窗口，等待 3 秒，确认助手进程数为 0。再次从开始菜单激活 Codex，确认新的 PID 和正常的工具条。彻底退出客户端，再检查进程数。
-4. 用 `PromptBoost.exe --uninstall` 清理测试任务。离线断言只测试窗口状态转换，不验证系统任务是否被触发。
+4. 用 `PromptPlus.exe --uninstall` 清理测试任务。离线断言只测试窗口状态转换，不验证系统任务是否被触发。
 
 ## 制作 Windows 安装包
 
@@ -32,14 +32,14 @@ TestBar.exe --render
 
 ```powershell
 $compiler = & .\installer\Get-Compiler.ps1
-& $compiler .\installer\PromptBoost.iss
+& $compiler .\installer\PromptPlus.iss
 ```
 
-在独立测试环境验证 `dist\PromptBoost-Setup.exe`。分别测试全新安装、从运行中的便携版升级、未点进输入框时再次覆盖安装和从 Windows 设置卸载。确认启动任务指向安装后的文件，同时只有一个助手进程。卸载后确认没有助手进程、程序文件、快捷方式、卸载登记和属于该安装的启动任务。预先存在的文件夹或便携文件应保留。
+在独立测试环境验证 `dist\PromptPlus-Setup.exe`。分别测试全新安装、从运行中的便携版升级、未点进输入框时再次覆盖安装和从 Windows 设置卸载。确认启动任务指向安装后的文件，同时只有一个助手进程。卸载后确认没有助手进程、程序文件、快捷方式、卸载登记和属于该安装的启动任务。预先存在的文件夹或便携文件应保留。
 
 ## 版本发布
 
-同步更新 `Program.cs` 的文件版本和产品版本、`CHANGELOG.md` 与使用说明。给验证过的提交打两段式标签，例如 `v2.4`。GitHub Actions 会检查标签与产品版本是否一致，发布页标题使用 `2.4`。首页直链使用固定文件名 `PromptBoost-Setup.exe`。另附 `PromptBoost-Windows-x64.zip` 便携包。分支和 PR 不触发发布。
+同步更新 `Program.cs` 的文件版本和产品版本、`CHANGELOG.md` 与使用说明。给验证过的提交打两段式标签，例如 `v2.4`。GitHub Actions 会检查标签与产品版本是否一致，发布页标题使用 `2.4`。首页直链使用固定文件名 `PromptPlus-Setup.exe`。另附 `PromptPlus-Windows-x64.zip` 便携包。分支和 PR 不触发发布。
 
 为兼容旧版，计划任务标识、安装标识和互斥锁沿用原值。修改进程名时同步检查 `SetupLifetime.IsAssistant`，以免升级遗漏旧进程。
 

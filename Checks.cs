@@ -40,6 +40,9 @@ class Checks {
         Check(AutoStart.Query.Contains(AutoStart.AppId));
         Check(SetupLifetime.SameFile(@"C:\Apps\PromptBoost.exe",@"c:\apps\.\PromptBoost.exe"));
         Check(!SetupLifetime.SameFile(@"C:\Apps\PromptBoost.exe",@"C:\Backup\PromptBoost.exe"));
+        Check(SetupLifetime.Product=="Prompt+");
+        Check(SetupLifetime.IsAssistant(@"C:\Apps\PromptPlus.exe"));
+        Check(!SetupLifetime.IsAssistant(@"C:\Apps\OtherPromptPlus.exe"));
         Check(SetupLifetime.IsAssistant(@"C:\Apps\PromptBoost.exe"));
         Check(SetupLifetime.IsAssistant(@"C:\Portable\CodexPromptBar.exe"));
         Check(!SetupLifetime.IsAssistant(@"C:\Apps\Codex.exe"));
