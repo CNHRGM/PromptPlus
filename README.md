@@ -1,42 +1,28 @@
 # CodexPromptBar · Codex 提示词助手
 
-在 Codex 里写下想法，点一下 **✨**，对照原文改到满意再填回。助手不会替你发送消息。
+在 Codex 输入框里点一下 ✨，对照原文编辑优化稿。改好再填回，想反悔也能一键还原。
 
-[下载 Windows x64 稳定版](https://github.com/CNHRGM/CodexPromptBar/releases/download/v2.2.0/CodexPromptBar-Windows-x64.zip) · [试用嵌入式预览版](#试用嵌入式预览版) · [查看所有版本](https://github.com/CNHRGM/CodexPromptBar/releases) · [退回旧版](#退回旧版)
+## [⬇ 下载最新版 · Windows x64](https://github.com/CNHRGM/CodexPromptBar/releases/latest/download/CodexPromptBar-Windows-x64.zip)
 
-## 星光就在模型名称左边
+ZIP 便携包，解压即可使用，无需登录 GitHub 或自行编译。　[历史版本](https://github.com/CNHRGM/CodexPromptBar/releases)
 
-![嵌入式预览版实拍。输入框内写着“帮我美化登录页，别改登录逻辑。”，紫色星光位于底部模型选择器左边](docs/images/composer.png)
+![Codex 输入栏实拍，紫色星光位于模型名称左侧](docs/images/composer.png)
 
-上图是 **v2.3.0 嵌入式预览版**的 Windows 实机截图。输入文字后星光亮起，点击即可优化。右键星光能切换离线整理、开启直接填入或清除原稿记录。
+## 开始使用
 
-| 想用哪个版本 | 在哪里找到星光 | 怎么开始 |
-| --- | --- | --- |
-| **v2.2.0 稳定版** | 输入框旁的浮动工具条，点「…」打开设置 | [下载便携包](https://github.com/CNHRGM/CodexPromptBar/releases/download/v2.2.0/CodexPromptBar-Windows-x64.zip)，解压后双击 `CodexPromptBar.exe` |
-| **v2.3.0 嵌入式预览版** | 模型名称左侧，右键星光打开设置 | [下载预览版源码](https://github.com/CNHRGM/CodexPromptBar/archive/69124879f46cf6d80cb0a6aabe4748efba072186.zip)，按下方步骤编译 |
+1. **解压并运行。** 把压缩包解压到准备长期保留的文件夹，双击 `CodexPromptBar.exe`。以后从开始菜单打开 Codex，助手会一起启动。
+2. **输入想法，点一下星光。** 输入文字后，模型名称左侧的星光会亮起。优化期间点转圈的停止按钮即可取消。
+3. **改好再填回。** 点击「优化后」里的文字直接编辑，满意后点「用这一版」。助手只填回文字，由你决定何时发送。
 
-### 试用嵌入式预览版
+右键星光可以切换离线整理、跳过预览或清除原稿记录。输入栏放不下时，星光会暂时移到输入框右侧或上方。
 
-<details>
-<summary>展开查看编译和首次运行步骤</summary>
+## 对照原文，改到满意
 
-1. 在 Windows x64 上解压预览版源码，打开含有 `build.cmd` 的文件夹。需要 .NET Framework 4.x。
-2. 双击 `build.cmd`，等待同目录生成 `CodexPromptBar.exe`。如果旧版正在运行，先右键系统托盘的星光图标，选择「退出提示词助手」。
-3. 将程序放在准备长期保留的文件夹，双击运行一次。打开 Codex，点进普通对话输入框。以后从开始菜单启动 Codex，助手会一起打开。
+比如你只想调整登录页的样式，可以先看看优化稿有没有保留「别改登录逻辑」这条限制。
 
-</details>
+![编辑预览，原文和优化稿上下对照，底部可选重新优化、保留原文或用这一版](preview.png)
 
-星光通过独立小窗口贴合输入栏，高度跟随模型按钮。输入栏太窄或暂时找不到模型按钮时，星光会移到输入框右侧或上方，给原有控件留出空间。拉宽窗口后，有了空位就会移回来。
-
-## 从一句话到可发送的草稿
-
-比如你只想调整登录页的样式，可以先对照原文，检查优化稿有没有保留「别改登录逻辑」这条限制。
-
-![编辑预览。原文与优化稿上下对照，优化稿明确保留登录逻辑和交互流程，底部可选重新优化、保留原文或用这一版](preview.png)
-
-1. **点星光。** 默认先预览，原文留在 Codex 里。预览版生成时，点转圈的停止按钮可以取消。
-2. **直接改字。** 点「优化后」里的文字即可编辑。焦点在这里时，Enter 换行，Ctrl+Z 撤销编辑。回到 Codex 输入框后，Enter 仍可能发送消息。
-3. **决定用哪一版。** 点「用这一版」只会填回文字。点「保留原文」或 × 直接关闭预览。
+在「优化后」里，Enter 换行，Ctrl+Z 撤销编辑。点「保留原文」或 × 可以直接关闭预览。**回到 Codex 输入框后，Enter 仍可能发送消息。**
 
 **想换回原稿？** 填回后，星光旁会多出一支弯箭头。浅色界面 ![浅色下的星光和还原箭头](docs/images/undo-light.png)　深色界面 ![深色下的星光和还原箭头](docs/images/undo-dark.png)
 
@@ -68,17 +54,11 @@ AI 模式将当前纯文字草稿和优化要求交给本机的 Codex CLI，使�
 
 建议先优化文字，再添加附件、技能和引用。原稿最多 12000 个 UTF-16 代码单元，优化后的编辑框允许填回最多 24000 个。富文本格式可能丢失。
 
-## 退回旧版
-
-1. 先保存需要的草稿。右键系统托盘的星光图标，选择「退出提示词助手」。
-2. 从 [v2.2.0 发布页](https://github.com/CNHRGM/CodexPromptBar/releases/tag/v2.2.0) 下载 `CodexPromptBar-Windows-x64.zip`，解压到单独的固定文件夹。
-3. 双击旧版 `CodexPromptBar.exe`，让自动启动任务指向旧版。点进 Codex 输入框，看到带「…」的浮动工具条就已切回。
-
-[查看旧版首页与配图](https://github.com/CNHRGM/CodexPromptBar/tree/v2.2.0#readme) · [查看嵌入式预览版源码](https://github.com/CNHRGM/CodexPromptBar/tree/feature/composer-dock)
-
 ## 启动、升级与卸载
 
-助手运行在 Windows 上，依赖 .NET Framework 4.x、Windows UI Automation 和 Codex 桌面版的 ProseMirror 输入框。预览版会读取模型按钮旁空隙的一个像素来匹配背景色，不保存截图。两个版本都不会修改 Codex 的安装文件。AI 模式需要可用的内置 Codex CLI。
+升级前，请先保存草稿，右键系统托盘里的星光图标，选择「退出提示词助手」。解压新包后双击运行一次即可。
+
+助手运行在 Windows 上，依赖 .NET Framework 4.x、Windows UI Automation 和 Codex 桌面版的 ProseMirror 输入框。星光通过独立小窗口贴合输入栏，读取模型按钮旁空隙的一个像素来匹配背景色。助手不保存截图，也不会修改 Codex 的安装文件。AI 模式需要可用的内置 Codex CLI。
 
 首次运行会注册一个当前用户的 Windows 计划任务，监听 `OpenAI.Codex_2p2nqsd0c76g0!App` 的应用启动事件（`Microsoft-Windows-AppModel-Runtime/Admin`，事件 201）。任务使用普通用户权限，不保存密码。移动程序后，请在新位置运行一次来更新路径。
 

@@ -28,7 +28,7 @@ TestBar.exe --render
 
 ## 版本发布
 
-先核对 `CHANGELOG.md` 和预览图，再给通过验证的提交打 `v主版本.次版本.修订号` 格式的标签。推送版本标签后，Windows 工作流会构建、运行离线测试，再把程序、许可证和使用说明打包到 GitHub Releases。文件名保持为 `CodexPromptBar-Windows-x64.zip`，以便首页始终链接到最新版。普通分支和 PR 不会发布版本。
+先核对 `CHANGELOG.md` 和预览图，再给通过验证的提交打 `v主版本.次版本` 格式的标签，例如 `v2.3`。发布页标题和更新记录使用 `2.3` 这样的两段式版本号。推送版本标签后，Windows 工作流会构建、运行离线测试，再把程序、许可证和使用说明打包到 GitHub Releases。文件名保持为 `CodexPromptBar-Windows-x64.zip`，首页用 `releases/latest/download/CodexPromptBar-Windows-x64.zip` 自动指向最新包，只保留一个历史版本入口。普通分支和 PR 不会发布版本。
 
 ## 代码导航
 

@@ -2,7 +2,7 @@ name: Windows build
 on:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ['v[0-9]+.[0-9]+']
   pull_request:
   workflow_dispatch:
 
@@ -51,12 +51,21 @@ jobs:
         with:
           name: CodexPromptBar-Windows-x64
           path: portable
+      # Only change the old display title. Keep existing tag URLs and downloads valid.
+      - name: Normalize the previous release title
+        if: github.ref_name == 'v2.3' && github.repository == 'CNHRGM/CodexPromptBar'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit v2.2.0 --repo $env:GITHUB_REPOSITORY --title '2.2'
       - name: Publish verified Windows files
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR' }
+          $version = $env:GITHUB_REF_NAME.Substring(1)
           $zip = 'CodexPromptBar-Windows-x64.zip'
           $files = @('portable/CodexPromptBar.exe', 'portable/LICENSE', 'portable/使用说明.txt')
           Compress-Archive -LiteralPath $files -DestinationPath $zip
@@ -67,9 +76,9 @@ jobs:
           解压到固定文件夹，双击 CodexPromptBar.exe。以后从开始菜单打开 Codex，助手就会一起启动。
           如果已经装过，请先从系统托盘退出旧版。下方的 Source code 是源码，无需下载。
 
-          [查看本版更新](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md) · [使用说明](https://github.com/$env:GITHUB_REPOSITORY#readme)
+          [查看本版更新](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md) · [使用说明](https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME#readme)
 
           SHA-256  $sha
           "@
           $notes | Set-Content -LiteralPath release.md -Encoding utf8
-          gh release create $env:GITHUB_REF_NAME $zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "CodexPromptBar $env:GITHUB_REF_NAME" --notes-file release.md
+          gh release create $env:GITHUB_REF_NAME $zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "$version" --latest --notes-file release.md
