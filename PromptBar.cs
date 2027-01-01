@@ -39,7 +39,7 @@ sealed partial class PromptBar : Form {
         menu.Items.Add(new ToolStripSeparator());
         var fast=menu.Items.Add("跳过预览，直接填入",null,delegate {quick=!quick;});
         menu.Items.Add("清除原稿记录",null,delegate{history.Clear();Invalidate();});
-        menu.Items.Add("退出提示词助手",null,delegate{Application.ExitThread();});
+        menu.Items.Add("退出 "+SetupLifetime.Product,null,delegate{Application.ExitThread();});
         menu.Opening+=delegate {
             ((ToolStripMenuItem)online).Checked=!local;
             ((ToolStripMenuItem)offline).Checked=local;
@@ -56,7 +56,7 @@ sealed partial class PromptBar : Form {
             using(var icon=System.Drawing.Icon.FromHandle(handle)) tray.Icon=(System.Drawing.Icon)icon.Clone();
             DestroyIcon(handle);
         }
-        tray.Text="Codex 提示词助手 · 右键菜单";
+        tray.Text=SetupLifetime.Title+" · 右键菜单";
         tray.ContextMenuStrip=menu;tray.Visible=true;
     }
     protected override void Dispose(bool disposing) {

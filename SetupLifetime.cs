@@ -10,7 +10,8 @@ using System.Threading;
 internal static class SetupLifetime {
     // The UI window may never have been shown, e.g. when Codex is minimized.
     internal static string ExitSignal(int pid) { return @"Local\CodexPromptBar.Stop."+pid; }
-    internal const string Title="Codex 提示词助手";
+    internal const string Product="PromptBoost";
+    internal const string Title=Product+" · 提示词增强";
     const int Quit=0x12;
     delegate bool WindowCallback(IntPtr window,IntPtr state);
     [DllImport("user32.dll")] static extern bool EnumThreadWindows(uint thread,WindowCallback callback,IntPtr state);
@@ -22,10 +23,16 @@ internal static class SetupLifetime {
             String.Equals(Path.GetFullPath(a),Path.GetFullPath(b),StringComparison.OrdinalIgnoreCase);
     }
 
+    internal static bool IsAssistant(string path) {
+        string file=Path.GetFileName(path);
+        return String.Equals(file,Product+".exe",StringComparison.OrdinalIgnoreCase) ||
+            String.Equals(file,"CodexPromptBar.exe",StringComparison.OrdinalIgnoreCase);
+    }
+
     internal static void Stop(string path) {
-        if(!String.Equals(Path.GetFileName(path),"CodexPromptBar.exe",StringComparison.OrdinalIgnoreCase)) return;
+        if(!IsAssistant(path)) return;
         using(var self=Process.GetCurrentProcess()) {
-            foreach(var app in Process.GetProcessesByName("CodexPromptBar")) using(app) {
+            foreach(var app in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(path))) using(app) {
                 try {
                     if(app.Id==self.Id || app.SessionId!=self.SessionId || !SameFile(path,app.MainModule.FileName)) continue;
                     EventWaitHandle signal;

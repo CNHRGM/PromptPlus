@@ -1,7 +1,7 @@
-Codex 提示词助手  ·  Windows x64
+PromptBoost · 提示词增强  |  Windows x64
 
 第一次使用
-双击 CodexPromptBar-Setup.exe，点击「安装」。以后打开 Codex，助手会自动启动。
+双击 PromptBoost-Setup.exe，点击「安装」。以后打开 Codex，助手会自动启动。
 打开 Codex，点一下输入框。输入几句话后，点击模型名称左边的星光。
 如果输入栏放不下，星光会移到输入框右侧或上方。
 优化时想停下来，点一下转圈的停止按钮即可。
@@ -15,8 +15,8 @@ Codex 提示词助手  ·  Windows x64
 如果不想联网，右键点击星光，选择「离线整理」。
 
 升级和卸载
-升级时先保存优化稿，双击最新的 CodexPromptBar-Setup.exe，点击「安装」即可。
-如需卸载，在 Windows「设置」中搜索「已安装的应用」，找到 CodexPromptBar 后选择「卸载」。
+升级时先保存优化稿，双击最新的 PromptBoost-Setup.exe，点击「安装」即可。
+如需卸载，在 Windows「设置」中搜索「已安装的应用」，找到 PromptBoost 后选择「卸载」。
 从便携版升级时，原文件会保留。确认新版可用后再按需清理，避免再次运行旧程序。
 
-使用帮助 https://github.com/CNHRGM/CodexPromptBar#readme
+使用帮助 https://github.com/CNHRGM/PromptBoost#readme

@@ -1,17 +1,18 @@
-﻿#define AppName "CodexPromptBar"
-#define AppVersion GetStringFileInfo("..\CodexPromptBar.exe", "ProductVersion")
+﻿#define AppName "PromptBoost"
+#define AppVersion GetStringFileInfo("..\PromptBoost.exe", "ProductVersion")
 [Setup]
+; Keep the original installation identity for upgrades.
 AppId=CNHRGM.CodexPromptBar
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=CNHRGM
-AppPublisherURL=https://github.com/CNHRGM/CodexPromptBar
-AppUpdatesURL=https://github.com/CNHRGM/CodexPromptBar/releases/latest
+AppPublisherURL=https://github.com/CNHRGM/PromptBoost
+AppUpdatesURL=https://github.com/CNHRGM/PromptBoost/releases/latest
 VersionInfoVersion={#AppVersion}.0.0
 UninstallDisplayName={#AppName}
-UninstallDisplayIcon={app}\CodexPromptBar.exe
-DefaultDirName={localappdata}\Programs\CodexPromptBar
+UninstallDisplayIcon={app}\PromptBoost.exe
+DefaultDirName={localappdata}\Programs\PromptBoost
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -25,25 +26,25 @@ WizardStyle=modern
 CloseApplications=no
 RestartApplications=no
 OutputDir=..\dist
-OutputBaseFilename=CodexPromptBar-Setup
+OutputBaseFilename=PromptBoost-Setup
 Compression=lzma2
 SolidCompression=yes
 
 [Files]
-Source: "..\CodexPromptBar.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\PromptBoost.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\使用说明.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{userprograms}\CodexPromptBar"; Filename: "{app}\CodexPromptBar.exe"
+Name: "{userprograms}\PromptBoost"; Filename: "{app}\PromptBoost.exe"
 
 [Messages]
 SetupAppTitle=安装
 SetupWindowTitle=安装 %1
 WizardReady=安装或升级
-ReadyLabel1=准备为当前用户安装 [name]。以后打开 Codex，提示词助手会自动启动。
-ReadyLabel2a=请先保存尚未采用的优化稿。继续后将退出原有助手，Codex 会保持打开。
-ReadyLabel2b=请先保存尚未采用的优化稿。继续后将退出原有助手，Codex 会保持打开。
+ReadyLabel1=准备为当前用户安装 [name]。以后打开 Codex，PromptBoost 会自动启动。
+ReadyLabel2a=请先保存尚未采用的优化稿。继续后将退出原有程序，Codex 会保持打开。
+ReadyLabel2b=请先保存尚未采用的优化稿。继续后将退出原有程序，Codex 会保持打开。
 ReadyMemoDir=安装位置
 ButtonInstall=安装
 ButtonCancel=取消
@@ -56,7 +57,7 @@ ButtonOK=确定
 ExitSetupTitle=取消安装
 ExitSetupMessage=要取消这次安装吗？
 WizardPreparing=正在准备
-PreparingDesc=正在检查提示词助手是否运行。
+PreparingDesc=正在检查 PromptBoost 是否运行。
 WizardInstalling=正在安装
 InstallingLabel=正在安装 [name]，请稍候。
 StatusCreateDirs=正在创建文件夹…
@@ -82,23 +83,23 @@ var
   Code: Integer;
 begin
   Result := Exec(Path, Mode, ExtractFileDir(Path), SW_HIDE, ewWaitUntilTerminated, Code);
-  Log(Format('CodexPromptBar %s exit %d', [Mode, Code]));
+  Log(Format('PromptBoost %s exit %d', [Mode, Code]));
   Result := Result and (Code = 0);
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
-  if not FileExists(ExpandConstant('{tmp}\CodexPromptBar.exe')) then
-    ExtractTemporaryFile('CodexPromptBar.exe');
-  if not RunHelper(ExpandConstant('{tmp}\CodexPromptBar.exe'), '--prepare-update') then
-    Result := '请先完成或取消优化，关闭预览后重试。如果仍无法升级，请从系统托盘退出提示词助手，并检查任务计划程序。';
+  if not FileExists(ExpandConstant('{tmp}\PromptBoost.exe')) then
+    ExtractTemporaryFile('PromptBoost.exe');
+  if not RunHelper(ExpandConstant('{tmp}\PromptBoost.exe'), '--prepare-update') then
+    Result := '请先完成或取消优化，关闭预览后重试。如果仍无法升级，请从系统托盘退出 PromptBoost，并检查任务计划程序。';
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
-    if not RunHelper(ExpandConstant('{app}\CodexPromptBar.exe'), '--setup') then
+    if not RunHelper(ExpandConstant('{app}\PromptBoost.exe'), '--setup') then
       RaiseException('无法设置自动启动。请检查 Windows 任务计划程序是否可用。');
 end;
 
@@ -107,9 +108,9 @@ var
   App: String;
 begin
   if CurUninstallStep = usUninstall then begin
-    App := ExpandConstant('{app}\CodexPromptBar.exe');
+    App := ExpandConstant('{app}\PromptBoost.exe');
     if FileExists(App) then
       if not RunHelper(App, '--uninstall') then
-        RaiseException('请保存优化稿、退出提示词助手，再重新卸载。');
+        RaiseException('请保存优化稿、退出 PromptBoost，再重新卸载。');
   end;
 end;

@@ -1,16 +1,16 @@
-# CodexPromptBar · Codex 提示词助手
+# PromptBoost · 提示词增强
 
-在 Codex 输入框里点一下 ✨，对照原文编辑优化稿。改好再填回，想反悔也能一键还原。
+在 Windows 版 Codex 的输入框里点一下 ✨，对照原文编辑优化稿。改好再填回，想反悔也能一键还原。
 
-## [⬇ 下载最新版 · Windows x64](https://github.com/CNHRGM/CodexPromptBar/releases/latest/download/CodexPromptBar-Setup.exe)
+## [⬇ 下载最新版 · Windows x64](https://github.com/CNHRGM/PromptBoost/releases/latest/download/PromptBoost-Setup.exe)
 
-双击安装，之后随 Codex 自动启动。　[历史版本](https://github.com/CNHRGM/CodexPromptBar/releases)
+双击安装，之后随 Codex 自动启动。　[历史版本](https://github.com/CNHRGM/PromptBoost/releases)
 
 ![Codex 输入栏实拍，紫色星光位于模型名称左侧](docs/images/composer.png)
 
 ## 开始使用
 
-1. **安装。** 双击 `CodexPromptBar-Setup.exe`，点「安装」。如果 Codex 已经打开，直接点进对话输入框即可。
+1. **安装。** 双击 `PromptBoost-Setup.exe`，点「安装」。如果 Codex 已经打开，直接点进对话输入框即可。
 2. **输入想法，点一下星光。** 输入文字后，模型名称左侧的星光会亮起。优化期间点转圈的停止按钮即可取消。
 3. **改好再填回。** 点击「优化后」里的文字直接编辑，满意后点「用这一版」。助手只填回文字，由你决定何时发送。
 
@@ -44,7 +44,7 @@
 
 **看不到星光图标怎么办？**
 
-请使用 Windows x64 版 Codex 桌面客户端，点击普通对话输入框。如果是从系统托盘恢复的窗口，可以在开始菜单打开 CodexPromptBar。
+请使用 Windows x64 版 Codex 桌面客户端，点击普通对话输入框。如果是从系统托盘恢复的窗口，可以在开始菜单打开 PromptBoost。
 
 **哪些内容会交给模型？**
 
@@ -60,14 +60,14 @@ AI 模式将当前纯文字草稿和优化要求交给本机的 Codex CLI，使�
 | --- | --- |
 | 启动 | 从开始菜单打开 Codex，助手自动跟随。关闭最后一个 Codex 窗口后，助手也会退出。 |
 | 升级 | 先保存优化稿并关闭预览，再双击最新版安装包，点「安装」。不用先卸载，也不用关闭 Codex。 |
-| 卸载 | 打开 Windows「设置」→「应用」→「已安装的应用」，找到 **CodexPromptBar**，选择「卸载」。 |
+| 卸载 | 打开 Windows「设置」→「应用」→「已安装的应用」，找到 **PromptBoost**，选择「卸载」。 |
 
 从便携版升级时，安装程序会接管自动启动，保留原文件。确认新版能用后，可以自行清理旧文件。再次运行旧程序会把启动路径切回旧版。
 
 <details>
 <summary>安装位置与运行方式</summary>
 
-助手安装在当前用户的 `%LOCALAPPDATA%\Programs\CodexPromptBar`，通过 Windows 计划任务响应 Codex 启动事件。卸载会移除助手自己的启动任务、快捷方式和安装文件，不影响 Codex 和对话内容。
+助手安装在当前用户的 `%LOCALAPPDATA%\Programs\PromptBoost`，通过 Windows 计划任务响应 Codex 启动事件。卸载会移除助手自己的启动任务、快捷方式和安装文件，不影响 Codex 和对话内容。
 
 助手依赖 .NET Framework 4.x 和 Windows UI Automation。星光通过独立小窗口贴合输入栏，读取模型按钮旁空隙的一个像素来匹配背景色。助手不保存截图，也不会修改 Codex 的安装文件。AI 模式需要可用的内置 Codex CLI。
 
@@ -75,11 +75,11 @@ AI 模式将当前纯文字草稿和优化要求交给本机的 Codex CLI，使�
 
 ## 开发与反馈
 
-[![Windows build](https://github.com/CNHRGM/CodexPromptBar/actions/workflows/windows.yml/badge.svg)](https://github.com/CNHRGM/CodexPromptBar/actions/workflows/windows.yml)
+[![Windows build](https://github.com/CNHRGM/PromptBoost/actions/workflows/windows.yml/badge.svg)](https://github.com/CNHRGM/PromptBoost/actions/workflows/windows.yml)
 [![License MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 源码编译请在 Windows 项目根目录打开 CMD，运行 `build.cmd`。离线测试、编辑器验证与打包流程见 [贡献指南](CONTRIBUTING.md)。
 
-[反馈问题](https://github.com/CNHRGM/CodexPromptBar/issues) · [安全与隐私](SECURITY.md) · [MIT 许可证](LICENSE)
+[反馈问题](https://github.com/CNHRGM/PromptBoost/issues) · [安全与隐私](SECURITY.md) · [MIT 许可证](LICENSE)
 
 交互参考 [DSH Prompt Enhancer](https://github.com/LCQ-1024/dsh-prompt-enhancer) 与 [Dsh Prompt Enhancement](https://github.com/Ackerman0/Dsh-Prompt-Enhancement)。图标、界面和改写逻辑由本工具独立实现。

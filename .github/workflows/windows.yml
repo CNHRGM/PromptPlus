@@ -30,34 +30,34 @@ jobs:
         run: call build.cmd editor
       - name: Test the editable preview with sample text
         run: TestBar.exe --render
-      - name: Build Windows installer and compatibility ZIP
+      - name: Build Windows installer and portable ZIP
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = (Get-Item .\CodexPromptBar.exe).VersionInfo.ProductVersion
+          $version = (Get-Item .\PromptBoost.exe).VersionInfo.ProductVersion
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$version" -cne $env:GITHUB_REF_NAME) {
             throw 'The tag and product version must match'
           }
           $compiler = & .\installer\Get-Compiler.ps1
-          & $compiler /Qp .\installer\CodexPromptBar.iss
+          & $compiler /Qp .\installer\PromptBoost.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
           # Inno Setup pads the version resource with trailing spaces.
-          $packageVersion = (Get-Item .\dist\CodexPromptBar-Setup.exe).VersionInfo.ProductVersion.TrimEnd()
+          $packageVersion = (Get-Item .\dist\PromptBoost-Setup.exe).VersionInfo.ProductVersion.TrimEnd()
           if ($packageVersion -cne $version) {
             throw "Installer version '$packageVersion' differs from the application version '$version'"
           }
           New-Item -ItemType Directory -Path portable | Out-Null
-          Copy-Item -LiteralPath CodexPromptBar.exe, LICENSE -Destination portable
+          Copy-Item -LiteralPath PromptBoost.exe, LICENSE -Destination portable
           Copy-Item -LiteralPath installer/portable.txt -Destination portable/使用说明.txt
-          Compress-Archive -Path portable/* -DestinationPath dist/CodexPromptBar-Windows-x64.zip
+          Compress-Archive -Path portable/* -DestinationPath dist/PromptBoost-Windows-x64.zip
       - name: Save packages
         uses: actions/upload-artifact@v4
         with:
-          name: CodexPromptBar-Windows-x64
+          name: PromptBoost-Windows-x64
           if-no-files-found: error
           path: |
-            dist/CodexPromptBar-Setup.exe
-            dist/CodexPromptBar-Windows-x64.zip
+            dist/PromptBoost-Setup.exe
+            dist/PromptBoost-Windows-x64.zip
 
   release:
     needs: build
@@ -68,7 +68,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: CodexPromptBar-Windows-x64
+          name: PromptBoost-Windows-x64
       - name: Publish Windows installer
         shell: pwsh
         env:
@@ -77,19 +77,24 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR' }
           $version = $env:GITHUB_REF_NAME.Substring(1)
-          $setup = 'CodexPromptBar-Setup.exe'
-          $zip = 'CodexPromptBar-Windows-x64.zip'
+          $setup = 'PromptBoost-Setup.exe'
+          $zip = 'PromptBoost-Windows-x64.zip'
           $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipSha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $notes = @"
           **[下载 Windows x64 安装包](https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/$setup)**
 
+          PromptBoost 在 Windows 版 Codex 的输入框里增强提示词。可以对照原文编辑优化稿，填回后也能还原。
+
           双击安装包，点「安装」。升级前请保存优化稿并关闭预览。以后打开 Codex，助手会自动启动。
 
-          如需卸载，在 Windows「已安装的应用」里找到 CodexPromptBar，选择「卸载」。使用安装包后，无需再下载 ZIP 或源码。
+          如需卸载，在 Windows「已安装的应用」里找到 PromptBoost，选择「卸载」。使用安装包后，无需再下载 ZIP 或源码。
 
           [更新记录](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md) · [使用说明](https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME#readme)
 
           安装包 SHA-256  $sha
+
+          便携包 SHA-256  $zipSha
           "@
           $notes | Set-Content -LiteralPath release.md -Encoding utf8
           gh release create $env:GITHUB_REF_NAME $setup $zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "$version" --latest --notes-file release.md

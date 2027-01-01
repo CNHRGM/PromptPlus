@@ -8,6 +8,7 @@ internal static class AutoStart {
     internal const string AppId = "OpenAI.Codex_2p2nqsd0c76g0!App";
     internal const string Channel = "Microsoft-Windows-AppModel-Runtime/Admin";
     internal const string Query = "*[System[EventID=201] and EventData[Data[@Name='ApplicationName']='" + AppId + "']]";
+    // Keep the same subscription across the rename so portable users never get two tasks.
     const string Marker = "CodexPromptBar.DesktopActivation";
     const int InteractiveToken = 3, CreateOrUpdate = 6, EventTrigger = 0, IgnoreNew = 2;
 
@@ -42,7 +43,7 @@ internal static class AutoStart {
         }
         dynamic task=service.NewTask(0);
         task.RegistrationInfo.Source=Marker;
-        task.RegistrationInfo.Description="Codex 提示词助手 · 仅在启动 Codex 桌面应用时运行";
+        task.RegistrationInfo.Description=SetupLifetime.Title+" · 仅在启动 Codex 桌面应用时运行";
         task.Principal.UserId=sid;
         task.Principal.LogonType=InteractiveToken;
         task.Principal.RunLevel=0;

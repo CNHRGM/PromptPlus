@@ -38,9 +38,13 @@ class Checks {
         Check(DesktopLifetime.IsDesktopImage("Codex",@"C:\Apps\Codex\Codex.exe"));
         Check(!DesktopLifetime.IsDesktopImage("codex",@"C:\Apps\Codex\resources\codex.exe"));
         Check(AutoStart.Query.Contains(AutoStart.AppId));
-        Check(SetupLifetime.SameFile(@"C:\Apps\CodexPromptBar.exe",@"c:\apps\.\CodexPromptBar.exe"));
-        Check(!SetupLifetime.SameFile(@"C:\Apps\CodexPromptBar.exe",@"C:\Backup\CodexPromptBar.exe"));
-        Check(!SetupLifetime.SameFile(null,@"C:\Apps\CodexPromptBar.exe"));
+        Check(SetupLifetime.SameFile(@"C:\Apps\PromptBoost.exe",@"c:\apps\.\PromptBoost.exe"));
+        Check(!SetupLifetime.SameFile(@"C:\Apps\PromptBoost.exe",@"C:\Backup\PromptBoost.exe"));
+        Check(SetupLifetime.IsAssistant(@"C:\Apps\PromptBoost.exe"));
+        Check(SetupLifetime.IsAssistant(@"C:\Portable\CodexPromptBar.exe"));
+        Check(!SetupLifetime.IsAssistant(@"C:\Apps\Codex.exe"));
+        Check(!SetupLifetime.IsAssistant(@"C:\Apps\OtherPromptBoost.exe"));
+        Check(!SetupLifetime.SameFile(null,@"C:\Apps\PromptBoost.exe"));
         Console.WriteLine("Desktop startup / restart / last window / CLI isolation: OK");
         var h=new History();
         h.Remember("1","原稿","A");
