@@ -41,8 +41,10 @@ jobs:
           $compiler = & .\installer\Get-Compiler.ps1
           & $compiler /Qp .\installer\CodexPromptBar.iss
           if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
-          if ((Get-Item .\dist\CodexPromptBar-Setup.exe).VersionInfo.ProductVersion -ne $version) {
-            throw 'Installer version mismatch'
+          # Inno Setup pads the version resource with trailing spaces.
+          $packageVersion = (Get-Item .\dist\CodexPromptBar-Setup.exe).VersionInfo.ProductVersion.TrimEnd()
+          if ($packageVersion -cne $version) {
+            throw "Installer version '$packageVersion' differs from the application version '$version'"
           }
           New-Item -ItemType Directory -Path portable | Out-Null
           Copy-Item -LiteralPath CodexPromptBar.exe, LICENSE -Destination portable
