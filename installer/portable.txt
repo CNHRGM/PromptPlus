@@ -1,0 +1,7 @@
+CodexPromptBar 便携包
+
+解压到固定文件夹并双击 CodexPromptBar.exe。之后从开始菜单打开 Codex 即可。
+使用便携版会将自动启动路径切换到这个文件夹。已经使用安装程序的用户无需再运行便携版。
+移除便携版时，在此文件夹的命令提示符中运行 CodexPromptBar.exe --uninstall，再删除自己的便携版文件。
+
+安装程序和使用帮助 https://github.com/CNHRGM/CodexPromptBar#readme

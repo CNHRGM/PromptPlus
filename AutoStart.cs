@@ -11,7 +11,7 @@ internal static class AutoStart {
     const string Marker = "CodexPromptBar.DesktopActivation";
     const int InteractiveToken = 3, CreateOrUpdate = 6, EventTrigger = 0, IgnoreNew = 2;
 
-    internal static void Configure(bool remove) {
+    internal static void Configure(string mode) {
         string sid;
         using(var identity=WindowsIdentity.GetCurrent()) sid=identity.User.Value;
         string name="CodexPromptBar-"+sid;
@@ -23,8 +23,21 @@ internal static class AutoStart {
         catch(FileNotFoundException) {}
         if(existing!=null && existing.Definition.RegistrationInfo.Source!=Marker)
             throw new InvalidOperationException("同名任务不属于本程序。");
-        if(remove) {
-            if(existing!=null) root.DeleteTask(name,0);
+        string registered=null;
+        if(existing!=null) {
+            dynamic actionList=existing.Definition.Actions;
+            if(actionList.Count!=1 || actionList[1].Arguments!="--follow")
+                throw new InvalidOperationException("启动任务的操作已变更。");
+            registered=actionList[1].Path;
+        }
+        if(mode=="--prepare-update") {
+            if(registered!=null) SetupLifetime.Stop(registered);
+            return;
+        }
+        if(mode=="--uninstall") {
+            SetupLifetime.Stop(Application.ExecutablePath);
+            // A portable copy may have taken ownership since installation.
+            if(SetupLifetime.SameFile(registered,Application.ExecutablePath)) root.DeleteTask(name,0);
             return;
         }
         dynamic task=service.NewTask(0);
@@ -43,6 +56,7 @@ internal static class AutoStart {
         action.Path=Application.ExecutablePath;
         action.Arguments="--follow";
         action.WorkingDirectory=AppDomain.CurrentDomain.BaseDirectory;
-        root.RegisterTaskDefinition(name,task,CreateOrUpdate,sid,null,InteractiveToken);
+        dynamic installed=root.RegisterTaskDefinition(name,task,CreateOrUpdate,sid,null,InteractiveToken);
+        if(mode=="--setup" && new DesktopLifetime().HasWindow()) installed.Run(null);
     }
 }

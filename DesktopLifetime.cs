@@ -23,7 +23,7 @@ internal sealed class DesktopLifetime {
 
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr handle);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle,out int id);
-    bool HasWindow() {
+    internal bool HasWindow() {
         int current;
         if(window!=IntPtr.Zero && IsWindowVisible(window) &&
            GetWindowThreadProcessId(window,out current)!=0 && current==pid) return true;

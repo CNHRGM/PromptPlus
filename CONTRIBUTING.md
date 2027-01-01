@@ -26,15 +26,26 @@ TestBar.exe --render
 3. 关掉最后一个窗口，等待 3 秒，确认助手进程数为 0。再次从开始菜单激活 Codex，确认新的 PID 和正常的工具条。彻底退出客户端，再检查进程数。
 4. 用 `CodexPromptBar.exe --uninstall` 清理测试任务。离线断言只测试窗口状态转换，不验证系统任务是否被触发。
 
+## 制作 Windows 安装包
+
+先完成上面的编译和离线测试。在项目根目录用 PowerShell 执行以下命令。脚本从官方 GitHub 下载 Inno Setup 6.7.4，核对 SHA-256 后以便携模式解压到测试目录。
+
+```powershell
+$compiler = & .\installer\Get-Compiler.ps1
+& $compiler .\installer\CodexPromptBar.iss
+```
+
+在独立测试环境验证 `dist\CodexPromptBar-Setup.exe`。分别测试全新安装、从运行中的便携版升级、未点进输入框时再次覆盖安装和从 Windows 设置卸载。确认启动任务指向安装后的文件，同时只有一个助手进程。卸载后确认没有助手进程、程序文件、快捷方式、卸载登记和属于该安装的启动任务。预先存在的文件夹或便携文件应保留。
+
 ## 版本发布
 
-先核对 `CHANGELOG.md` 和预览图，再给通过验证的提交打 `v主版本.次版本` 格式的标签，例如 `v2.3`。发布页标题和更新记录使用 `2.3` 这样的两段式版本号。推送版本标签后，Windows 工作流会构建、运行离线测试，再把程序、许可证和使用说明打包到 GitHub Releases。文件名保持为 `CodexPromptBar-Windows-x64.zip`，首页用 `releases/latest/download/CodexPromptBar-Windows-x64.zip` 自动指向最新包，只保留一个历史版本入口。普通分支和 PR 不会发布版本。
+同步更新 `Program.cs` 的文件版本和产品版本、`CHANGELOG.md` 与使用说明。给验证过的提交打两段式标签，例如 `v2.4`。GitHub Actions 会检查标签与产品版本是否一致，发布页标题使用 `2.4`。首页直链使用固定文件名 `CodexPromptBar-Setup.exe`。保留 ZIP 附件供旧链接使用。分支和 PR 不触发发布。
 
 ## 代码导航
 
 | 文件 | 职责 |
 | --- | --- |
-| `AutoStart.cs`、`DesktopLifetime.cs` | 当前用户的启动任务、窗口识别和退出时机 |
+| `AutoStart.cs`、`DesktopLifetime.cs`、`SetupLifetime.cs` | 当前用户的启动任务、窗口识别和退出时机 |
 | `Editor.cs` | 检查前台进程、输入焦点与草稿身份，读写纯文本 |
 | `Enhance.cs` | 意图识别、离线整理、CLI 调用、结果检查与还原记录 |
 | `ComposerDock.cs` | 识别模型按钮、检查空位与读取背景色 |

@@ -38,6 +38,9 @@ class Checks {
         Check(DesktopLifetime.IsDesktopImage("Codex",@"C:\Apps\Codex\Codex.exe"));
         Check(!DesktopLifetime.IsDesktopImage("codex",@"C:\Apps\Codex\resources\codex.exe"));
         Check(AutoStart.Query.Contains(AutoStart.AppId));
+        Check(SetupLifetime.SameFile(@"C:\Apps\CodexPromptBar.exe",@"c:\apps\.\CodexPromptBar.exe"));
+        Check(!SetupLifetime.SameFile(@"C:\Apps\CodexPromptBar.exe",@"C:\Backup\CodexPromptBar.exe"));
+        Check(!SetupLifetime.SameFile(null,@"C:\Apps\CodexPromptBar.exe"));
         Console.WriteLine("Desktop startup / restart / last window / CLI isolation: OK");
         var h=new History();
         h.Remember("1","原稿","A");

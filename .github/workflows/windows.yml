@@ -30,15 +30,32 @@ jobs:
         run: call build.cmd editor
       - name: Test the editable preview with sample text
         run: TestBar.exe --render
-      - name: Package portable build
+      - name: Build Windows installer and compatibility ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Get-Item .\CodexPromptBar.exe).VersionInfo.ProductVersion
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$version" -cne $env:GITHUB_REF_NAME) {
+            throw 'The tag and product version must match'
+          }
+          $compiler = & .\installer\Get-Compiler.ps1
+          & $compiler /Qp .\installer\CodexPromptBar.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Installer build failed' }
+          if ((Get-Item .\dist\CodexPromptBar-Setup.exe).VersionInfo.ProductVersion -ne $version) {
+            throw 'Installer version mismatch'
+          }
+          New-Item -ItemType Directory -Path portable | Out-Null
+          Copy-Item -LiteralPath CodexPromptBar.exe, LICENSE -Destination portable
+          Copy-Item -LiteralPath installer/portable.txt -Destination portable/使用说明.txt
+          Compress-Archive -Path portable/* -DestinationPath dist/CodexPromptBar-Windows-x64.zip
+      - name: Save packages
         uses: actions/upload-artifact@v4
         with:
           name: CodexPromptBar-Windows-x64
           if-no-files-found: error
           path: |
-            CodexPromptBar.exe
-            LICENSE
-            使用说明.txt
+            dist/CodexPromptBar-Setup.exe
+            dist/CodexPromptBar-Windows-x64.zip
 
   release:
     needs: build
@@ -50,15 +67,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: CodexPromptBar-Windows-x64
-          path: portable
-      # Only change the old display title. Keep existing tag URLs and downloads valid.
-      - name: Normalize the previous release title
-        if: github.ref_name == 'v2.3' && github.repository == 'CNHRGM/CodexPromptBar'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release edit v2.2.0 --repo $env:GITHUB_REPOSITORY --title '2.2'
-      - name: Publish verified Windows files
+      - name: Publish Windows installer
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,19 +75,19 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_REF_NAME -cnotmatch '^v[0-9]+\.[0-9]+$') { throw 'Expected vMAJOR.MINOR' }
           $version = $env:GITHUB_REF_NAME.Substring(1)
+          $setup = 'CodexPromptBar-Setup.exe'
           $zip = 'CodexPromptBar-Windows-x64.zip'
-          $files = @('portable/CodexPromptBar.exe', 'portable/LICENSE', 'portable/使用说明.txt')
-          Compress-Archive -LiteralPath $files -DestinationPath $zip
-          $sha = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
           $notes = @"
-          **[下载 Windows x64 便携版](https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/$zip)**
+          **[下载 Windows x64 安装包](https://github.com/$env:GITHUB_REPOSITORY/releases/download/$env:GITHUB_REF_NAME/$setup)**
 
-          解压到固定文件夹，双击 CodexPromptBar.exe。以后从开始菜单打开 Codex，助手就会一起启动。
-          如果已经装过，请先从系统托盘退出旧版。下方的 Source code 是源码，无需下载。
+          双击安装包，点「安装」。升级前请保存优化稿并关闭预览。以后打开 Codex，助手会自动启动。
 
-          [查看本版更新](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md) · [使用说明](https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME#readme)
+          如需卸载，在 Windows「已安装的应用」里找到 CodexPromptBar，选择「卸载」。使用安装包后，无需再下载 ZIP 或源码。
 
-          SHA-256  $sha
+          [更新记录](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:GITHUB_REF_NAME/CHANGELOG.md) · [使用说明](https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_REF_NAME#readme)
+
+          安装包 SHA-256  $sha
           "@
           $notes | Set-Content -LiteralPath release.md -Encoding utf8
-          gh release create $env:GITHUB_REF_NAME $zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "$version" --latest --notes-file release.md
+          gh release create $env:GITHUB_REF_NAME $setup $zip --repo $env:GITHUB_REPOSITORY --verify-tag --title "$version" --latest --notes-file release.md

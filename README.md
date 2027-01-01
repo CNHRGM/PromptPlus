@@ -2,15 +2,15 @@
 
 在 Codex 输入框里点一下 ✨，对照原文编辑优化稿。改好再填回，想反悔也能一键还原。
 
-## [⬇ 下载最新版 · Windows x64](https://github.com/CNHRGM/CodexPromptBar/releases/latest/download/CodexPromptBar-Windows-x64.zip)
+## [⬇ 下载最新版 · Windows x64](https://github.com/CNHRGM/CodexPromptBar/releases/latest/download/CodexPromptBar-Setup.exe)
 
-ZIP 便携包，解压即可使用，无需登录 GitHub 或自行编译。　[历史版本](https://github.com/CNHRGM/CodexPromptBar/releases)
+双击安装，之后随 Codex 自动启动。　[历史版本](https://github.com/CNHRGM/CodexPromptBar/releases)
 
 ![Codex 输入栏实拍，紫色星光位于模型名称左侧](docs/images/composer.png)
 
 ## 开始使用
 
-1. **解压并运行。** 把压缩包解压到准备长期保留的文件夹，双击 `CodexPromptBar.exe`。以后从开始菜单打开 Codex，助手会一起启动。
+1. **安装。** 双击 `CodexPromptBar-Setup.exe`，点「安装」。如果 Codex 已经打开，直接点进对话输入框即可。
 2. **输入想法，点一下星光。** 输入文字后，模型名称左侧的星光会亮起。优化期间点转圈的停止按钮即可取消。
 3. **改好再填回。** 点击「优化后」里的文字直接编辑，满意后点「用这一版」。助手只填回文字，由你决定何时发送。
 
@@ -44,7 +44,7 @@ ZIP 便携包，解压即可使用，无需登录 GitHub 或自行编译。　[�
 
 **看不到星光图标怎么办？**
 
-请使用 Windows x64 版 Codex 桌面客户端，点击普通对话输入框。如果刚从系统托盘恢复窗口，试着从开始菜单再次打开 Codex。直接运行客户端内部的 EXE、只开命令行或从托盘恢复，有时不会触发 Windows 启动事件。
+请使用 Windows x64 版 Codex 桌面客户端，点击普通对话输入框。如果是从系统托盘恢复的窗口，可以在开始菜单打开 CodexPromptBar。
 
 **哪些内容会交给模型？**
 
@@ -56,15 +56,22 @@ AI 模式将当前纯文字草稿和优化要求交给本机的 Codex CLI，使�
 
 ## 启动、升级与卸载
 
-升级前，请先保存草稿，右键系统托盘里的星光图标，选择「退出提示词助手」。解压新包后双击运行一次即可。
+| 操作 | 怎么做 |
+| --- | --- |
+| 启动 | 从开始菜单打开 Codex，助手自动跟随。关闭最后一个 Codex 窗口后，助手也会退出。 |
+| 升级 | 先保存优化稿并关闭预览，再双击最新版安装包，点「安装」。不用先卸载，也不用关闭 Codex。 |
+| 卸载 | 打开 Windows「设置」→「应用」→「已安装的应用」，找到 **CodexPromptBar**，选择「卸载」。 |
 
-助手运行在 Windows 上，依赖 .NET Framework 4.x、Windows UI Automation 和 Codex 桌面版的 ProseMirror 输入框。星光通过独立小窗口贴合输入栏，读取模型按钮旁空隙的一个像素来匹配背景色。助手不保存截图，也不会修改 Codex 的安装文件。AI 模式需要可用的内置 Codex CLI。
+从便携版升级时，安装程序会接管自动启动，保留原文件。确认新版能用后，可以自行清理旧文件。再次运行旧程序会把启动路径切回旧版。
 
-首次运行会注册一个当前用户的 Windows 计划任务，监听 `OpenAI.Codex_2p2nqsd0c76g0!App` 的应用启动事件（`Microsoft-Windows-AppModel-Runtime/Admin`，事件 201）。任务使用普通用户权限，不保存密码。移动程序后，请在新位置运行一次来更新路径。
+<details>
+<summary>安装位置与运行方式</summary>
 
-每个登录会话只运行一个助手。最小化和切换应用不影响运行。关闭最后一个窗口约两秒后助手自动退出，没有额外的常驻监控进程。如果系统不允许注册任务，可以在打开 Codex 后手动启动助手。
+助手安装在当前用户的 `%LOCALAPPDATA%\Programs\CodexPromptBar`，通过 Windows 计划任务响应 Codex 启动事件。卸载会移除助手自己的启动任务、快捷方式和安装文件，不影响 Codex 和对话内容。
 
-如需卸载，先在程序所在目录的 CMD 中执行 `CodexPromptBar.exe --uninstall`，再从系统托盘退出助手，删除解压文件夹。若只想注册或更新任务，可以运行 `CodexPromptBar.exe --install`。
+助手依赖 .NET Framework 4.x 和 Windows UI Automation。星光通过独立小窗口贴合输入栏，读取模型按钮旁空隙的一个像素来匹配背景色。助手不保存截图，也不会修改 Codex 的安装文件。AI 模式需要可用的内置 Codex CLI。
+
+</details>
 
 ## 开发与反馈
 
